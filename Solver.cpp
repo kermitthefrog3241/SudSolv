@@ -212,6 +212,47 @@ bool Solver::solve() {
     return false;
 }
 
+bool Solver::solveAll() {
+    // Propagate constraints
+    if (!propagateConstraints()) {
+        return false;
+    }
+
+    // Check if solved
+    if (board.isComplete()) {
+        allSolutions.push_back(board);
+        return true;
+    }
+
+    // Find most constrained cell
+    auto [row, col] = findMostConstrainedCell();
+    if (row == -1) {
+        return false; // No empty cell found but not complete
+    }
+
+    bool foundSolution = false;
+    auto possible = getPossibleValues(row, col);
+    for (int value : possible) {
+        // Save state
+        Board savedBoard = board;
+        auto savedConstraints = constraints;
+
+        // Try this value
+        board.setValue(row, col, value);
+        eliminateConstraint(row, col, value);
+
+        if (solveAll()) {
+            foundSolution = true;
+        }
+
+        // Restore state
+        board = savedBoard;
+        constraints = savedConstraints;
+    }
+
+    return foundSolution;
+}
+
 bool Solver::solveWithSteps() {
     std::cout << "Initial puzzle:\n";
     board.print();
@@ -244,6 +285,41 @@ void Solver::reset(const Board& newBoard) {
 void Solver::reset(const std::string& puzzle) {
     board = Board(puzzle);
     stepCount = 0;
+    allSolutions.clear();
     initializeConstraints();
 }
+
+int Solver::findAllSolutions() {
+    allSolutions.clear();
+    stepCount = 0;
+    solveAll();
+    return allSolutions.size();
+}
+
+void Solver::printAllSolutions() const {
+    if (allSolutions.empty()) {
+        std::cout << "No solutions found.\n";
+        return;
+    }
+
+    std::cout << "Found " << allSolutions.size() << " solution(s):\n";
+    std::cout << "==============================\n\n";
+
+    for (size_t i = 0; i < allSolutions.size(); i++) {
+        std::cout << "Solution " << (i + 1) << ":\n";
+        allSolutions[i].print();
+        if (i < allSolutions.size() - 1) {
+            std::cout << "\n";
+        }
+    }
+}
+
+std::vector<Board> Solver::getAllSolutions() const {
+    return allSolutions;
+}
+
+int Solver::getSolutionCount() const {
+    return allSolutions.size();
+}
+
 

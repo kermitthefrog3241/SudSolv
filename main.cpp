@@ -44,5 +44,22 @@ int main() {
         std::cout << "Error: " << e.what() << "\n";
     }
 
+    std::cout << "\n\nFinding All Solutions for Easy Sudoku:\n";
+    std::cout << "=====================================\n";
+    try {
+        Solver allSolutionsSolver(easyPuzzle);
+        std::cout << "Initial puzzle:\n";
+        allSolutionsSolver.getBoard().print();
+        std::cout << "\n";
+
+        int solutionCount = allSolutionsSolver.findAllSolutions();
+        std::cout << "Search complete!\n\n";
+        allSolutionsSolver.printAllSolutions();
+    } catch (const std::exception& e) {
+        std::cout << "Error: " << e.what() << "\n";
+    }
+
     return 0;
 }
+
+

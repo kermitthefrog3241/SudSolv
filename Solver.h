@@ -11,6 +11,7 @@ private:
     Board board;
     std::array<std::array<uint16_t, 9>, 9> constraints;
     int stepCount;
+    std::vector<Board> allSolutions;
 
     // Helper methods
     void initializeConstraints();
@@ -21,6 +22,7 @@ private:
     std::pair<int, int> findMostConstrainedCell();
     std::vector<int> getPossibleValues(int row, int col) const;
     bool isValidPlacement(int row, int col, int value) const;
+    bool solveAll();
 
 public:
     Solver(const Board& initialBoard);
@@ -29,10 +31,14 @@ public:
     // Solving
     bool solve();
     bool solveWithSteps();
+    int findAllSolutions();
+    void printAllSolutions() const;
 
     // Getters
     Board getBoard() const;
     int getStepCount() const;
+    std::vector<Board> getAllSolutions() const;
+    int getSolutionCount() const;
 
     // Reset
     void reset(const Board& newBoard);
